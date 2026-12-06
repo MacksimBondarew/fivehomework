@@ -106,5 +106,66 @@ const familyTree = [
     // Дети Брата Коли
     { id: 41, name: "Племянница Мила", parentId: 18 },
 ];
+const tree = buildNestedSet(familyTree);
+const findById = (tree, id) => tree.find((node) => node.id === id);
+const isInside = (container, node) => node.left > container.left && node.right < container.right;
 
-console.log(buildNestedSet(familyTree))
+function findAllChildren(tree, parentID) {
+    const parent = findById(tree, parentID);
+    const allChildren = tree.filter(node => isInside(parent, node));
+    return allChildren;
+}
+
+function findDirectChildren(tree, parentID) {
+    const parent = findById(tree, parentID);
+    const allChildren = tree.filter(node => isInside(parent, node) && parent.depth + 1 === node.depth);
+    return allChildren;
+}
+
+const findParent = (tree, userID) => {
+    const user = findById(tree, userID);
+    return tree.find((node) => isInside(node, user) && node.depth === user.depth - 1);
+};
+
+const findAllParent = (tree, userID) => {
+    const user = findById(tree, userID);
+    return tree
+        .filter((node) => isInside(node, user))
+};
+
+
+function findSiblings(tree, userID) {
+    const parent = findParent(tree, userID)
+    return findDirectChildren(tree, parent.id);
+}
+
+const findDirectSiblings = (tree, userID) =>
+    findSiblings(tree, userID).filter((node) => node.id !== userID);
+
+const findLeaves = (tree, parentID) =>
+    findAllChildren(tree, parentID).filter((node) => node.right - node.left === 1);
+
+const findRoot = (tree) => tree.find((node) => node.left === 1)
+
+const findDepthNodes = (tree, depth) => tree.filter((node) => node.depth === depth);
+
+const findPath = (tree, userID) => {
+    const user = findById(tree, userID);
+    if (!user) return [];
+    return [...findAllParent(tree, userID).reverse(), user];
+};
+const countDescendants = (tree, parentID) => {
+    const parent = findById(tree, parentID);
+    if (!parent) return 0;
+    return (parent.right - parent.left - 1) / 2;
+};
+const countDirectChildren = (tree, parentID) => findDirectChildren(tree, parentID).length;
+const isAncestor = (tree, ancestorID, nodeID) => {
+    const ancestor = findById(tree, ancestorID);
+    const node = findById(tree, nodeID);
+    return Boolean(ancestor && node && isInside(ancestor, node));
+};
+
+const isDescendant = (tree, nodeID, ancestorID) => isAncestor(tree, ancestorID, nodeID);
+
+const getAllNodesAtLevel = (tree, level) => findDepthNodes(tree, level);
