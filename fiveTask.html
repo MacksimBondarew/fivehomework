@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<input type="text" id="text" placeholder="type name of video">
+<ul id="videos"></ul>
+<script type="module">
+    import axios from "https://cdn.jsdelivr.net/npm/axios@1/+esm";
+    let controller = null;
+    async function searchVideo (searchValue) {
+        const options = {
+            method: "GET",
+            url: "https://youtube-v311.p.rapidapi.com/search/",
+            params: {
+                q: `${searchValue}`,
+                safeSearch: 'moderate',
+                part: "snippet",
+                order: "relevance",
+                type: "video",
+                maxResults: 20,
+            },
+            headers: {
+                'x-rapidapi-key': '43f4d74acemsh4694053ad2a4315p1b3c47jsnf61c98bf4877',
+                'x-rapidapi-host': 'youtube-v311.p.rapidapi.com'
+            },
+        };
+
+        try {
+            controller?.abort();
+            controller = new AbortController();
+            const response = await axios.request({...options, signal: controller.signal});
+            if (response.data) {
+                return response.data.items.map((item) => ({
+                    title: item.snippet.title,
+                    channel: item.snippet.channelTitle,
+                }))
+            }
+        } catch (error) {
+            if (axios.isCancel(error)) {
+                console.log("aborted");
+                return null;
+            }
+            console.error(error.response?.status, error.message);
+        }
+    }
+    const list = document.getElementById("videos");
+    async function handleSearch(value) {
+        const query = value?.trim();
+        if (!query) {
+            controller?.abort();
+            return list.innerHTML = "";
+        }
+        const videos = await searchVideo(value);
+        console.log(videos)
+        list.innerHTML = videos
+            .map((v) => `<li>${v.title} — ${v.channel}</li>`)
+            .join("");
+    }
+    const debouncedSearch = debounce(handleSearch, 1000);
+    const input = document.getElementById("text");
+    input.addEventListener("input", (e) => {
+        debouncedSearch(e.target.value);
+    })
+    function debounce(fn, delay) {
+        let timer;
+        return (...args) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn(...args), delay);
+        };
+    }
+</script>
+</body>
+</html>

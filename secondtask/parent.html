@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+    <p>This is parent Window</p>
+    <input id="text" type="text">
+    <button id="send">Send to iframe</button>
+    <iframe id="frame"></iframe>
+</body>
+<script>
+    const CHILD_ORIGIN = `${location.protocol}//${location.hostname}:5174`;
+    const frame = document.getElementById('frame');
+    frame.src = `${CHILD_ORIGIN}/iframe.html`;
+    document.getElementById("send").addEventListener("click", () => {
+        const text = document.getElementById("text").value;
+        frame.contentWindow.postMessage(text, CHILD_ORIGIN);
+        console.log(`Parent sent a message to frame ${text}`);
+    });
+    window.addEventListener("message", (e) => {
+        if (e.origin !== CHILD_ORIGIN) {
+            return "Its not my frame";
+        }
+        console.log(`Parent get response ${e.data}`)
+    })
+</script>
+</html>

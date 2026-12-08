@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+    <p>I iframe</p>
+    <button id="send">Send to parent</button>
+</body>
+<script>
+    const PARENT_ORIGIN = `${location.protocol}//${location.hostname}:5173`;
+    window.addEventListener("message", (e) => {
+        if (e.origin !== PARENT_ORIGIN) {
+            return "Its not my parent";
+        }
+        console.log(`Iframe get message ${e.data}`);
+        e.source.postMessage("Thanks for request", e.origin);
+    });
+    document.getElementById("send").addEventListener("click", () => {
+        window.parent.postMessage("This message sent iframe to parent", PARENT_ORIGIN);
+    });
+</script>
+</html>

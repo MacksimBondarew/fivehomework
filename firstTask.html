@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+        .overlay.open { display: flex; }
+
+        .modal {
+            background: #fff;
+            padding: 24px;
+            border-radius: 14px;
+            width: 240px
+        }
+    </style>
+</head>
+<body>
+
+<button id="openBtn">Открыть модалку</button>
+
+<div class="overlay" id="overlay">
+    <div class="modal">
+        <p>Modal</p>
+        <button id="closeBtn">Закрыть</button>
+    </div>
+</div>
+</body>
+<script>
+    class EventEmitter {
+        events = {};
+        on(name, fn) {
+            if (!this.events[name]) {
+                this.events[name] = [];
+            }
+            this.events[name].push(fn)
+        }
+        emit(name) {
+            if (!this.events[name]) {
+                return "We dont have this event"
+            }
+            this.events[name].forEach((fn) => fn())
+        }
+    }
+    const emitter = new EventEmitter();
+    const overlay = document.getElementById('overlay');
+    emitter.on('open', () => {
+        overlay.classList.add('open');
+        console.log('Модалка открыта');
+    });
+    emitter.on('close', () => {
+        overlay.classList.remove('open');
+        console.log('Модалка закрыта');
+    });
+    document.getElementById('openBtn').addEventListener('click', () => emitter.emit('open'));
+    document.getElementById('closeBtn').addEventListener('click', () => emitter.emit('close'));
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) emitter.emit('close');
+    });
+</script>
+</html>

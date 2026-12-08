@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Counter</title>
+</head>
+<body>
+<h5 id="count">0</h5>
+<button id="add">Add 1</button>
+<button id="delete">Delete 1</button>
+
+<script>
+  const KEY = "counter";
+  const count = document.getElementById("count");
+
+  const read = () => Number(localStorage.getItem(KEY) ?? 0);
+  const render = () => (count.textContent = read());
+
+  document.getElementById("add").addEventListener("click", () => {
+    localStorage.setItem(KEY, read() + 1);
+    render();
+    console.log("Add →", read());
+  });
+
+  document.getElementById("delete").addEventListener("click", () => {
+    localStorage.setItem(KEY, read() - 1);
+    render();
+    console.log("Delete →", read());
+  });
+
+  window.addEventListener("storage", (e) => {
+    console.log(`Інша вкладка змінила: ${e.oldValue} → ${e.newValue}`);
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

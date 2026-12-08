@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <style>
+        li {
+            background-color: aquamarine;
+        }
+        li.mine {
+            background-color: chartreuse;
+        }
+    </style>
+</head>
+<body>
+    <form id="form">
+        <input id="text" placeholder="Сообщение" />
+        <button>Отправить</button>
+    </form>
+  <ul id="messages"></ul>
+</body>
+  <script>
+    const channel = new BroadcastChannel("chat");
+    function addMessage(text, mine = false) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      if (mine) {
+          li.className = "mine"
+      }
+      document.getElementById("messages").append(li);
+    }
+    document.getElementById("form").addEventListener("submit", (e) => {
+        e.preventDefault()
+        const input = document.getElementById("text");
+        const inputText = input.value;
+        channel.postMessage(inputText);
+        addMessage(inputText, true)
+    })
+    channel.addEventListener("message", (e) => {
+        addMessage(e.data);
+    })
+    window.addEventListener('pagehide', () => channel.close());
+  </script>
+</html>

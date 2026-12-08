@@ -112,14 +112,12 @@ const isInside = (container, node) => node.left > container.left && node.right <
 
 function findAllChildren(tree, parentID) {
     const parent = findById(tree, parentID);
-    const allChildren = tree.filter(node => isInside(parent, node));
-    return allChildren;
+    return tree.filter(node => isInside(parent, node));
 }
 
 function findDirectChildren(tree, parentID) {
     const parent = findById(tree, parentID);
-    const allChildren = tree.filter(node => isInside(parent, node) && parent.depth + 1 === node.depth);
-    return allChildren;
+    return tree.filter(node => isInside(parent, node) && parent.depth + 1 === node.depth);
 }
 
 const findParent = (tree, userID) => {
@@ -169,3 +167,18 @@ const isAncestor = (tree, ancestorID, nodeID) => {
 const isDescendant = (tree, nodeID, ancestorID) => isAncestor(tree, ancestorID, nodeID);
 
 const getAllNodesAtLevel = (tree, level) => findDepthNodes(tree, level);
+
+const getSubtree = (tree, parentID) => {
+    const parent = findById(tree, parentID);
+    const nodes = [parent, ...findAllChildren(tree, parentID)];
+    const root = { id: parent.id, name: parent.name, children: [] };
+    const stack = [{ node: parent, output: root }];
+    for (const node of nodes.slice(1)) {
+        while (!isInside(stack.at(-1).node, node)) stack.pop();
+        const output = { id: node.id, name: node.name, children: [] };
+        stack.at(-1).output.children.push(output);
+        stack.push({ node, output });
+    }
+    return root;
+};
+console.log(getSubtree(tree, 11))
